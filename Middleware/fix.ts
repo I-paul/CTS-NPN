@@ -1,0 +1,1 @@
+import prisma from './src/integrations/postgres/prisma'; prisma.document.updateMany({ where: { status: 'PROCESSING' }, data: { status: 'READY' } }).then((res: any) => console.log('Fixed:', res.count));

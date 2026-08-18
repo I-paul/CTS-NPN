@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables / secrets
+.env
+
+# ChromaDB
+data/chroma/
+
+# Generated embeddings
+data/embeddings/
+
+# Generated structured/chunk files
+data/structured/
+
+# Uploaded/generated documents
+data/uploads/
+data/processed/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+data/

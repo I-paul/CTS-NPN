@@ -1,0 +1,93 @@
+import { Request, Response } from 'express';
+import asyncHandler from 'express-async-handler';
+import { conversationRepository } from '../../repositories/conversation.repository';
+import { documentRepository } from '../../repositories/document.repository';
+import { messageRepository } from '../../repositories/message.repository';
+import { BadRequestError, NotFoundError, ForbiddenError } from '../../errors/AppError';
+import { qaOrchestrator } from '../../orchestrators/qa.orchestrator';
+
+export class ConversationController {
+  
+  create = asyncHandler(async (req: Request, res: Response) => {
+    const { title } = req.body;
+    const conversation = await conversationRepository.create({
+      userId: req.user!.id,
+      title: title || 'New Conversation'
+    });
+    res.status(201).json({ conversation });
+  });
+
+  list = asyncHandler(async (req: Request, res: Response) => {
+    const conversations = await conversationRepository.findByUserId(req.user!.id);
+    res.json({ conversations });
+  });
+
+  get = asyncHandler(async (req: Request, res: Response) => {
+    const conversation = await conversationRepository.findById((req.params.id as string));
+    const messages = await messageRepository.findByConversationId((req.params.id as string));
+    const documents = await conversationRepository.getLinkedDocuments((req.params.id as string));
+    
+    res.json({ conversation, messages, documents });
+  });
+
+  delete = asyncHandler(async (req: Request, res: Response) => {
+    await conversationRepository.delete((req.params.id as string));
+    res.status(204).send();
+  });
+
+  addDocument = asyncHandler(async (req: Request, res: Response) => {
+    const { documentId } = req.body;
+    if (!documentId) throw new BadRequestError('documentId is required');
+
+    // Authorize document ownership before linking
+    const document = await documentRepository.findById(documentId);
+    if (!document) throw new NotFoundError('Document not found');
+    if (document.ownerId !== req.user!.id) throw new ForbiddenError('Cannot link a document you do not own');
+
+    await conversationRepository.linkDocument((req.params.id as string), documentId);
+    res.status(201).send();
+  });
+
+  removeDocument = asyncHandler(async (req: Request, res: Response) => {
+    const { documentId } = req.params;
+    await conversationRepository.unlinkDocument((req.params.id as string), documentId as string);
+    res.status(204).send();
+  });
+
+  askQuestionStream = asyncHandler(async (req: Request, res: Response) => {
+    const { question } = req.body;
+    if (!question) throw new BadRequestError('Question is required');
+
+    const conversationId = (req.params.id as string);
+    const userId = req.user!.id;
+    const correlationId = req.correlationId;
+
+    // Set up SSE headers
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders(); // flush the headers to establish SSE
+
+    const onEvent = (event: any) => {
+      res.write(`data: ${JSON.stringify(event)}\n\n`);
+    };
+
+    try {
+      await qaOrchestrator.handleQuestionStream(
+        userId, 
+        conversationId, 
+        question, 
+        correlationId,
+        onEvent
+      );
+      res.end();
+    } catch (error) {
+      req.log.error({ error, conversationId }, 'QA Stream Error');
+      // If headers are already sent, we can't send a normal JSON error response,
+      // the error event was already pushed down the stream by the orchestrator.
+      res.end();
+    }
+  });
+}
+
+export const conversationController = new ConversationController();

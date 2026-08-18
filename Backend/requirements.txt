@@ -1,0 +1,10 @@
+docling
+sentence-transformers
+chromadb
+rank-bm25
+torch
+transformers
+ollama
+fastapi
+uvicorn
+pydantic-settings

@@ -1,0 +1,1 @@
+const { PrismaClient } = require('@prisma/client'); const prisma = new PrismaClient(); prisma.document.updateMany({ where: { status: 'PROCESSING' }, data: { status: 'READY' } }).then(res => console.log('Fixed:', res.count));

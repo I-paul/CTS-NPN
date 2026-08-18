@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+@source "../index.html";
+@source "../src";
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&display=swap');
+
+@layer base {
+  :root {
+    /* Design System Tokens */
+    --ink: #14142B;
+    --paper: #F7F7FB;
+    --signal: #4F46E5;
+    --signal-bright: #6D5EF5;
+    --evidence: #F5B301;
+    --muted: #6B7280;
+    --danger: #DC2626;
+    --success: #16A34A;
+
+    /* Semantic Mappings */
+    --background: var(--paper);
+    --foreground: var(--ink);
+
+    --card: #FFFFFF;
+    --card-foreground: var(--ink);
+ 
+    --popover: #FFFFFF;
+    --popover-foreground: var(--ink);
+ 
+    --primary: var(--signal);
+    --primary-foreground: #FFFFFF;
+ 
+    --secondary: #E5E7EB;
+    --secondary-foreground: var(--ink);
+ 
+    --muted-foreground: var(--muted);
+ 
+    --accent: #E5E7EB;
+    --accent-foreground: var(--ink);
+ 
+    --destructive: var(--danger);
+    --destructive-foreground: #FFFFFF;
+
+    --border: #E5E7EB;
+    --input: #E5E7EB;
+    --ring: var(--signal);
+ 
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
+    /* Mapped for dark mode (inverse) */
+    --background: var(--ink);
+    --foreground: var(--paper);
+ 
+    --card: #1E1E36;
+    --card-foreground: var(--paper);
+ 
+    --popover: #1E1E36;
+    --popover-foreground: var(--paper);
+ 
+    --primary: var(--signal-bright);
+    --primary-foreground: #FFFFFF;
+ 
+    --secondary: #2A2A4A;
+    --secondary-foreground: var(--paper);
+ 
+    --muted-foreground: #9CA3AF;
+ 
+    --accent: #2A2A4A;
+    --accent-foreground: var(--paper);
+ 
+    --destructive: var(--danger);
+    --destructive-foreground: #FFFFFF;
+ 
+    --border: #2A2A4A;
+    --input: #2A2A4A;
+    --ring: var(--signal-bright);
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-[var(--border)];
+  }
+  body {
+    @apply bg-[var(--background)] text-[var(--foreground)];
+  }
+}
