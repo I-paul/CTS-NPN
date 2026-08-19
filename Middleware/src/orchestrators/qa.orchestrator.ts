@@ -58,6 +58,7 @@ export class QAOrchestrator {
     };
 
     let fullAnswer = '';
+    const collectedSources: any[] = [];
 
     try {
       // 4. Call AiServiceClient and forward events
@@ -66,6 +67,8 @@ export class QAOrchestrator {
       for await (const event of stream) {
         if (event.type === 'token' && event.text) {
           fullAnswer += event.text;
+        } else if (event.type === 'source' && event.data) {
+          collectedSources.push(event.data);
         }
         
         // Forward as-is
@@ -73,10 +76,12 @@ export class QAOrchestrator {
       }
 
       // 5. On completion, persist final assistant answer
+      const sourcesJson = collectedSources.length > 0 ? collectedSources : undefined;
       await messageRepository.create({
         conversationId,
         role: 'assistant',
-        content: fullAnswer.trim()
+        content: fullAnswer.trim(),
+        sources: sourcesJson
       });
 
       await qaRequestRepository.updateStatus(requestId, 'completed');

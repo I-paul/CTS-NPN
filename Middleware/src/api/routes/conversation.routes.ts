@@ -13,6 +13,7 @@ router.get('/', conversationController.list);
 
 // Conversation specific routes
 router.get('/:id', requireOwnership('conversation'), conversationController.get);
+router.patch('/:id', requireOwnership('conversation'), conversationController.rename);
 router.delete('/:id', requireOwnership('conversation'), conversationController.delete);
 
 // Conversation-Document linking

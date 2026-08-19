@@ -45,7 +45,7 @@ export class AiServiceClient {
     console.log(`[AI Client] Sending request to Python service:`, `${this.baseUrl}/v1/qa`);
 
     yield { type: 'request_started', request_id: request.request_id };
-    yield { type: 'ai_status', text: 'generating' };
+    yield { type: 'ai_status', text: 'Working through your documents...' };
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);

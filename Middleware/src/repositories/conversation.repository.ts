@@ -18,6 +18,13 @@ export class ConversationRepository {
     await prisma.conversation.delete({ where: { id } });
   }
 
+  async updateTitle(id: string, title: string): Promise<Conversation> {
+    return prisma.conversation.update({
+      where: { id },
+      data: { title }
+    });
+  }
+
   async linkDocument(conversationId: string, documentId: string): Promise<void> {
     await prisma.conversationDocument.upsert({
       where: {

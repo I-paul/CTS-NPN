@@ -32,6 +32,7 @@ async function fetchWithAuth(endpoint: string, options: RequestInit = {}) {
 
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      cache: 'no-store',
       ...options,
       headers,
       signal: controller.signal,
@@ -84,6 +85,10 @@ export const conversationApi = {
   list: () => fetchWithAuth('/conversations'),
   get: (id: string) => fetchWithAuth(`/conversations/${id}`),
   delete: (id: string) => fetchWithAuth(`/conversations/${id}`, { method: 'DELETE' }),
+  rename: (id: string, title: string) => fetchWithAuth(`/conversations/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ title })
+  }),
   addDocument: (id: string, documentId: string) => fetchWithAuth(`/conversations/${id}/documents`, { 
     method: 'POST',
     body: JSON.stringify({ documentId })

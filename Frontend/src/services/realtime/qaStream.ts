@@ -75,11 +75,34 @@ export function useQaStream(conversationId: string | undefined) {
                 case 'insufficient_evidence':
                   store.setInsufficientEvidence();
                   break;
-                case 'completed':
+                case 'completed': {
+                  const state = useRealtimeStore.getState();
+                  queryClient.setQueryData(['conversations', conversationId], (oldData: any) => {
+                    if (!oldData) return oldData;
+                    return {
+                      ...oldData,
+                      messages: [
+                        ...(oldData.messages || []),
+                        {
+                          id: `user-${Date.now()}`,
+                          role: 'user',
+                          content: state.activeQuestion,
+                          createdAt: new Date().toISOString()
+                        },
+                        {
+                          id: `ast-${Date.now()}`,
+                          role: 'assistant',
+                          content: state.streamingTokens,
+                          sources: state.sources,
+                          insufficientEvidence: state.insufficientEvidence,
+                          createdAt: new Date().toISOString()
+                        }
+                      ]
+                    };
+                  });
                   store.setCompleted();
-                  await queryClient.invalidateQueries({ queryKey: ['conversations', conversationId] });
-                  store.reset();
                   break;
+                }
                 case 'error':
                   store.setError(event.error || 'Connection error');
                   break;

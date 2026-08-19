@@ -508,12 +508,23 @@ class RAGPipeline:
             seen.add(source)
 
 
+            import os
+            doc_path = metadata.get("source", "")
+            doc_name = os.path.basename(doc_path) if doc_path else "Unknown Document"
+            doc_id = metadata.get("document_id", "unknown")
+
             sources.append({
+                "source_id": parent_id or "unknown",
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "location": {
+                    "page": metadata.get("page"),
+                    "section": metadata.get("section")
+                },
+                "excerpt": context.get("parent_text", ""),
                 "parent_id": parent_id,
                 "page": metadata.get("page"),
-                "section": metadata.get(
-                    "section"
-                )
+                "section": metadata.get("section")
             })
 
 

@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     
     # Ollama Configuration
     OLLAMA_URL: str = "http://localhost:11434"
-    OLLAMA_MODEL: str = "llama2"
+    OLLAMA_MODEL: str = "gemma3:4b"
     
     # Logging
     LOG_LEVEL: str = "INFO"

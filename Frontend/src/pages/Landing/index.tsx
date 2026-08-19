@@ -16,7 +16,7 @@ export default function Landing() {
           <span className="font-heading font-bold text-xl tracking-tight">Q&A App</span>
         </div>
         <nav>
-          <Button onClick={() => navigate('/login')} className="px-6 rounded-full font-semibold">
+          <Button onClick={() => navigate('/login')} className="px-6 rounded-full font-semibold focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-2 focus:ring-offset-paper">
             Sign In
           </Button>
         </nav>
@@ -35,7 +35,7 @@ export default function Landing() {
             Upload your documents, ask complex questions, and get instant answers powered by AI. Every claim is strictly grounded in your files with precise, clickable citations. 
           </p>
           <div className="pt-4 flex items-center gap-4">
-            <Button onClick={() => navigate('/login')} size="lg" className="px-8 rounded-full font-semibold bg-signal hover:bg-signal-bright transition-colors text-paper">
+            <Button onClick={() => navigate('/login')} size="lg" className="px-8 rounded-full font-semibold bg-signal hover:bg-signal-bright transition-colors text-paper focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-2 focus:ring-offset-paper">
               Get Started
             </Button>
           </div>

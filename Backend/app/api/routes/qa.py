@@ -17,7 +17,9 @@ def answer_question(request: QARequest):
         
         sources = [
             Source(
+                source_id=s.get("source_id", "unknown"),
                 document_id=s.get("document_id", "unknown"),
+                document_name=s.get("document_name", "Unknown Document"),
                 location=Location(**s.get("location", {})),
                 excerpt=s.get("excerpt", "")
             ) for s in result.get("sources", [])

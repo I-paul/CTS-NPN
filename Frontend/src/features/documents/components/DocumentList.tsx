@@ -48,9 +48,10 @@ function DocumentCard({ document }: { document: Document }) {
         <Button 
           variant="ghost" 
           size="icon" 
-          className="shrink-0 text-muted hover:text-danger hover:bg-danger/10"
+          className="shrink-0 text-muted hover:text-danger hover:bg-danger/10 focus:outline-none focus:ring-2 focus:ring-danger focus:ring-offset-1 focus:ring-offset-white"
           onClick={() => deleteMutation.mutate(document.id)}
           disabled={deleteMutation.isPending}
+          aria-label={`Delete ${document.name}`}
         >
           {deleteMutation.isPending ? <Spinner size="sm" /> : <Trash2 size={16} />}
         </Button>

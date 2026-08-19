@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { FileText, Settings as SettingsIcon, Home, Plus } from 'lucide-react';
+import { FileText, Settings as SettingsIcon, Plus } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { ConversationList } from '@/features/conversations/components/ConversationList';
 import { useCreateConversation } from '@/features/conversations/api/conversations';
@@ -14,8 +14,9 @@ export function AppShell() {
   const handleNewChat = () => {
     createMutation.mutate(undefined, {
       onSuccess: (data) => {
-        // Assume API returns { id: string }
-        if (data?.id) {
+        if (data?.conversation?.id) {
+          navigate(`/chat/${data.conversation.id}`);
+        } else if (data?.id) {
           navigate(`/chat/${data.id}`);
         }
       }
@@ -37,7 +38,7 @@ export function AppShell() {
           <button
             onClick={handleNewChat}
             disabled={createMutation.isPending}
-            className="flex items-center gap-2 w-full justify-center px-4 py-2.5 bg-signal text-paper rounded-lg hover:bg-signal-bright transition-colors shadow-sm disabled:opacity-50 font-semibold"
+            className="flex items-center gap-2 w-full justify-center px-4 py-2.5 bg-signal text-paper rounded-lg hover:bg-signal-bright transition-colors shadow-sm disabled:opacity-50 font-semibold focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-2 focus:ring-offset-ink"
           >
             <Plus size={18} />
             <span>New Chat</span>
@@ -46,7 +47,6 @@ export function AppShell() {
 
         <nav className="flex-1 overflow-y-auto px-4 space-y-6 mt-2">
           <div className="space-y-1 pb-4 border-b border-paper/10">
-            <NavItem to="/dashboard" icon={<Home size={18} />} label="Dashboard" />
             <NavItem to="/documents" icon={<FileText size={18} />} label="Documents" />
           </div>
 
@@ -60,7 +60,7 @@ export function AppShell() {
           <NavItem to="/settings" icon={<SettingsIcon size={18} />} label="Settings" />
           <button 
             onClick={() => logout()}
-            className="flex items-center gap-3 px-3 py-2 w-full rounded-lg transition-colors text-paper/70 hover:bg-paper/10 hover:text-paper mt-1"
+            className="flex items-center gap-3 px-3 py-2 w-full rounded-lg transition-colors text-paper/70 hover:bg-paper/10 hover:text-paper mt-1 focus:outline-none focus:ring-2 focus:ring-paper focus:ring-offset-1 focus:ring-offset-ink"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
             <span className="font-medium">Logout</span>
@@ -82,7 +82,7 @@ function NavItem({ to, icon, label, exact = false }: { to: string, icon: React.R
       to={to}
       end={exact}
       className={({ isActive }) => cn(
-        "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors font-medium",
+        "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-paper focus:ring-offset-1 focus:ring-offset-ink",
         isActive 
           ? "bg-signal text-paper" 
           : "text-paper/70 hover:bg-paper/10 hover:text-paper"

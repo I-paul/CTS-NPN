@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { type Source } from '@/features/sources/types';
 
-export type AiActivityStage = 'Thinking...' | 'Searching your documents...' | 'Checking relevant sections...' | 'Writing answer...' | 'Complete';
+export type AiActivityStage = 'Thinking...' | 'Searching your documents...' | 'Checking relevant sections...' | 'Writing answer...' | 'Working through your documents...' | 'generating' | 'Complete';
 
 interface RealtimeState {
   isStreaming: boolean;
@@ -47,7 +47,7 @@ export const useRealtimeStore = create<RealtimeState>((set) => ({
   setAiStatus: (status) => set({ aiStatus: status }),
   appendToken: (token) => set((state) => ({ streamingTokens: state.streamingTokens + token })),
   addSource: (source) => set((state) => ({ sources: [...state.sources, source] })),
-  setCompleted: () => set({ isStreaming: false, aiStatus: 'Complete' }),
+  setCompleted: () => set({ isStreaming: false, aiStatus: 'Complete', activeQuestion: null, streamingTokens: '' }),
   setError: (error) => set({ isStreaming: false, error }),
   setConversationId: (id) => set({ conversationId: id }),
   setInsufficientEvidence: () => set({ insufficientEvidence: true }),

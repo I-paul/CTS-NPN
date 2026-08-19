@@ -51,18 +51,21 @@ export function Composer({ conversationId }: { conversationId: string }) {
               }
             }}
             placeholder="Ask a question about your documents..."
-            className="w-full bg-transparent border-0 resize-none py-3 px-4 min-h-[52px] max-h-64 focus:ring-0 text-base"
+            className="w-full bg-transparent border-0 resize-none py-3 px-4 min-h-[52px] max-h-64 focus:ring-0 focus:outline-none text-base disabled:opacity-50 disabled:cursor-not-allowed"
             rows={1}
             disabled={isStreaming}
+            aria-label="Message input"
+            autoFocus
           />
         </div>
         <Button 
           type="submit" 
           size="icon" 
           disabled={!input.trim() || isStreaming}
-          className="h-[52px] w-[52px] shrink-0 rounded-xl bg-signal hover:bg-signal-bright text-paper"
+          className="h-[52px] w-[52px] shrink-0 rounded-xl bg-signal hover:bg-signal-bright text-paper disabled:opacity-50 disabled:bg-muted disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-2 focus:ring-offset-paper transition-colors"
+          aria-label="Send message"
         >
-          <SendHorizontal size={20} />
+          <SendHorizontal size={20} className={isStreaming ? "animate-pulse" : ""} />
         </Button>
       </div>
     </form>

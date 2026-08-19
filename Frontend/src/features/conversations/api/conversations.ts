@@ -46,6 +46,26 @@ export const useDeleteConversation = () => {
   });
 };
 
+export const useRenameConversation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, title }: { id: string, title: string }) => conversationApi.rename(id, title),
+    onSuccess: (_, variables) => {
+      const { id, title } = variables;
+      // Update list
+      queryClient.setQueryData<Conversation[]>(['conversations'], old => 
+        old?.map(c => c.id === id ? { ...c, title } : c)
+      );
+      // Update detail
+      queryClient.setQueryData<Conversation>(['conversations', id], old => 
+        old ? { ...old, title } : old
+      );
+      // Invalidate to ensure consistency, but the UI should have already updated
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    },
+  });
+};
+
 export const useAddDocumentToConversation = (conversationId: string) => {
   const queryClient = useQueryClient();
   return useMutation({

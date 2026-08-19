@@ -29,27 +29,28 @@ export function DocumentScopeChips({ conversationId }: { conversationId: string 
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-muted-foreground font-medium flex items-center gap-2">
-        <FileText size={16} /> Sources:
+      <span className="text-sm text-ink font-medium flex items-center gap-1.5">
+        <FileText size={16} className="text-signal" /> Scope:
       </span>
       {scopedDocuments.length === 0 && (
-        <span className="text-sm text-muted-foreground italic">None selected</span>
+        <span className="text-sm text-muted italic">All documents</span>
       )}
       {scopedDocuments.map(doc => (
-        <Badge key={doc.id} variant="secondary" className="pl-3 pr-1 py-1 gap-1">
-          <span className="truncate max-w-[150px]">{doc.name}</span>
+        <Badge key={doc.id} variant="secondary" className="pl-3 pr-1 py-1 gap-1 border-border bg-white text-ink shadow-sm">
+          <span className="truncate max-w-[150px] font-mono text-xs">{doc.name}</span>
           <button
             onClick={() => removeMutation.mutate(doc.id)}
             disabled={removeMutation.isPending}
-            className="rounded-full hover:bg-destructive hover:text-destructive-foreground p-0.5"
+            className="rounded-full text-muted hover:bg-danger hover:text-white p-0.5 transition-colors focus:outline-none focus:ring-2 focus:ring-danger"
+            aria-label={`Remove ${doc.name}`}
           >
             <X size={14} />
           </button>
         </Badge>
       ))}
 
-      <Button variant="outline" size="sm" className="h-6 px-2 text-xs rounded-full gap-1" onClick={() => setIsModalOpen(true)}>
-        <Plus size={14} /> Add Document
+      <Button variant="outline" size="sm" className="h-6 px-2 text-xs rounded-full gap-1 border-border text-ink hover:bg-signal/10 hover:text-signal hover:border-signal transition-colors focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-1 focus:ring-offset-paper" onClick={() => setIsModalOpen(true)}>
+        <Plus size={14} /> Select Source
       </Button>
 
       <Modal 
@@ -71,6 +72,7 @@ export function DocumentScopeChips({ conversationId }: { conversationId: string 
                   onClick={() => addMutation.mutate(doc.id)}
                   disabled={isAdded || addMutation.isPending}
                   variant={isAdded ? "secondary" : "default"}
+                  className="focus:outline-none focus:ring-2 focus:ring-signal focus:ring-offset-1 focus:ring-offset-white"
                 >
                   {isAdded ? "Added" : "Add"}
                 </Button>

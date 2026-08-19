@@ -35,6 +35,20 @@ export class ConversationController {
     res.status(204).send();
   });
 
+  rename = asyncHandler(async (req: Request, res: Response) => {
+    const { title } = req.body;
+    if (typeof title !== 'string') throw new BadRequestError('title is required and must be a string');
+    
+    const trimmedTitle = title.trim();
+    if (trimmedTitle.length === 0 || trimmedTitle.length > 100) {
+      throw new BadRequestError('title must be between 1 and 100 characters');
+    }
+    
+    // The requireOwnership middleware already checked existence and ownership.
+    const conversation = await conversationRepository.updateTitle(req.params.id as string, trimmedTitle);
+    res.json({ conversation });
+  });
+
   addDocument = asyncHandler(async (req: Request, res: Response) => {
     const { documentId } = req.body;
     if (!documentId) throw new BadRequestError('documentId is required');

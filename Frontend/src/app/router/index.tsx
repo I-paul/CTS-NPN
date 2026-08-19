@@ -3,7 +3,6 @@ import { AppShell } from '../layout/AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useAuth } from '../providers/AuthProvider';
 
-import Home from '@/pages/Home';
 import Chat from '@/pages/Chat';
 import Documents from '@/pages/Documents';
 import Settings from '@/pages/Settings';
@@ -21,7 +20,7 @@ function RequireAuth() {
 
 function RootIndex() {
   const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Landing />;
+  return isAuthenticated ? <Navigate to="/chat" replace /> : <Landing />;
 }
 
 export const router = createBrowserRouter([
@@ -41,7 +40,6 @@ export const router = createBrowserRouter([
         path: '/',
         element: <RequireAuth />,
         children: [
-          { path: 'dashboard', element: <Home /> },
           { path: 'chat/:conversationId?', element: <Chat /> },
           { path: 'documents', element: <Documents /> },
           { path: 'settings', element: <Settings /> },

@@ -42,7 +42,8 @@ function SourceCard({ source, index }: { source: Source; index: number }) {
     <div className={cn("text-sm overflow-hidden bg-paper rounded-lg border shadow-sm transition-all duration-200", expanded ? "border-evidence shadow-md" : "border-border hover:border-evidence/50")}>
       <button 
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-start gap-2 p-3 hover:bg-ink/5 text-left transition-colors"
+        aria-expanded={expanded}
+        className="w-full flex items-start gap-2 p-3 hover:bg-ink/5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-evidence focus:ring-offset-0"
       >
         <span className="bg-evidence text-ink text-[10px] font-mono font-bold rounded h-5 w-5 flex items-center justify-center shrink-0 mt-0.5">
           {index + 1}
