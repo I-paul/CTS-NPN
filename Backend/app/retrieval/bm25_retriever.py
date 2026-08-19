@@ -14,16 +14,16 @@ class BM25Retriever:
 
     def __init__(self):
 
-        if Path(CHUNK_FILE).exists():
-            with open(
-                CHUNK_FILE,
-                "r",
-                encoding="utf-8"
-            ) as f:
-                data = json.load(f)
-            self.chunks = data.get("children", [])
-        else:
-            self.chunks = []
+        self.chunks = []
+        structured_dir = Path(CHUNK_FILE).parent
+        if structured_dir.exists() and structured_dir.is_dir():
+            for json_file in structured_dir.glob("*.json"):
+                try:
+                    with open(json_file, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    self.chunks.extend(data.get("children", []))
+                except Exception as e:
+                    print(f"Error loading BM25 chunk file {json_file}: {e}")
 
         # Keep the original chunk records.
         self.chunk_map = {
