@@ -50,10 +50,15 @@ class Retriever:
             f"\nQuery: {query}"
         )
 
+        # For BAAI/bge-* models, queries need a specific instruction prefix
+        # to properly map queries to document passage space.
+        instruction = "Represent this sentence for searching relevant passages: "
+        query_with_instruction = f"{instruction}{query}"
+
         # Convert user query into the same
         # vector space as document chunks.
         query_embedding = self.model.encode(
-            query,
+            query_with_instruction,
             normalize_embeddings=True
         ).tolist()
 

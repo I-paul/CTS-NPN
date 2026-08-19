@@ -272,6 +272,17 @@ class RAGPipeline:
         print(
             f"   Reranked {len(reranked)} candidates"
         )
+        
+        # Write top chunks to a text file for user understanding
+        try:
+            with open("top_chunks.txt", "w", encoding="utf-8") as f:
+                f.write(f"Query: {retrieval_query}\n\n")
+                for i, r in enumerate(reranked):
+                    f.write(f"--- Chunk {i+1} ---\n")
+                    f.write(f"Score: {r.get('reranker_score')}\n")
+                    f.write(f"Text: {r.get('text', '')}\n\n")
+        except Exception as e:
+            print(f"Failed to write to top_chunks.txt: {e}")
 
 
         # =====================================================
