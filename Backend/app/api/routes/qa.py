@@ -12,7 +12,8 @@ def answer_question(request: QARequest):
     try:
         result = rag_service.answer_question(
             query=request.question,
-            document_ids=request.document_ids
+            document_ids=request.document_ids,
+            request_id=request.request_id
         )
         
         sources = [

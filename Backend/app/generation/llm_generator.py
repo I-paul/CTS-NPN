@@ -11,42 +11,14 @@ class LLMGenerator:
     def __init__(self):
         self.model = MODEL_NAME
 
-    def generate(
-        self,
-        query,
-        contexts
-    ):
-
+    def build_prompt(self, query, contexts):
         context_parts = []
-
-        for i, context in enumerate(
-            contexts,
-            start=1
-        ):
-
-            parent_id = context.get(
-                "parent_id",
-                "unknown"
-            )
-
-            metadata = context.get(
-                "metadata",
-                {}
-            )
-
-            page = metadata.get(
-                "page"
-            )
-
-            section = metadata.get(
-                "section"
-            )
-
-            text = context.get(
-                "parent_text",
-                ""
-            )
-
+        for i, context in enumerate(contexts, start=1):
+            parent_id = context.get("parent_id", "unknown")
+            metadata = context.get("metadata", {})
+            page = metadata.get("page")
+            section = metadata.get("section")
+            text = context.get("parent_text", "")
             context_parts.append(
                 f"""
 SOURCE {i}
@@ -57,11 +29,7 @@ Page: {page}
 {text}
 """
             )
-
-        context_text = "\n".join(
-            context_parts
-        )
-
+        context_text = "\n".join(context_parts)
         prompt = f"""
 You are a document question-answering assistant.
 
@@ -93,7 +61,9 @@ USER QUESTION:
 
 ANSWER:
 """
+        return prompt
 
+    def generate_from_prompt(self, prompt):
         response = requests.post(
             OLLAMA_URL,
             json={
@@ -103,12 +73,13 @@ ANSWER:
             },
             timeout=300
         )
-
         response.raise_for_status()
-
         data = response.json()
-
         return data["response"].strip()
+
+    def generate(self, query, contexts):
+        prompt = self.build_prompt(query, contexts)
+        return self.generate_from_prompt(prompt)
 
 
 if __name__ == "__main__":

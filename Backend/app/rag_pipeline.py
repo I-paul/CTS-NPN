@@ -154,398 +154,192 @@ class RAGPipeline:
     # =========================================================
 
 
-    def answer(self, query , document_ids=None):
 
+    def _emit_log(self, request_id, event, duration_ms, extra=None):
+        import time, json
+        from datetime import datetime, timezone
+        log = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "level": "INFO",
+            "service": "ai",
+            "request_id": request_id,
+            "event": event,
+        }
+        if event != "qa_completed":
+            log["duration_ms"] = int(duration_ms)
+        if extra:
+            log.update(extra)
+        print(json.dumps(log))
 
-        # Keep the original question exactly as the user asked it.
-        original_query = query.strip()
-
-
-        # Create a retrieval-specific query.
-        retrieval_query = self.normalize_retrieval_query(
-            original_query
-        )
-
-
-        print(
-            f"\nOriginal query: {original_query}"
-        )
-
-
-        print(
-            f"Retrieval query: {retrieval_query}"
-        )
-
-
-        # =====================================================
-        # STEP 1: HYBRID RETRIEVAL
-        # =====================================================
-
-
-        print("1. Hybrid retrieval...")
-
-
-        candidates = self.hybrid_retriever.search(
-            retrieval_query,
-            document_ids=document_ids
-        )
-
-
-        if not candidates:
-
-
-            # -------------------------------------------------
-            # FALLBACK:
-            # If normalized query finds nothing, try original
-            # user query.
-            # -------------------------------------------------
-
-
-            if retrieval_query != original_query:
-
-
-                print(
-                    "   No candidates with normalized query."
-                )
-
-
-                print(
-                    "   Retrying with original query..."
-                )
-
-
-                candidates = self.hybrid_retriever.search(
-                    original_query,
-                    document_ids=document_ids
-                )
-
-
-            if not candidates:
-
-
-                return {
-                    "answer": (
-                        "I couldn't find sufficient "
-                        "evidence in the uploaded document "
-                        "to answer this question."
-                    ),
-                    "sources": [],
-                    "status": "fallback"
-                }
-
-
-        print(
-            f"   Retrieved {len(candidates)} candidates"
-        )
-
-
-        # =====================================================
-        # STEP 2: RERANKING
-        # =====================================================
-
-
-        print("2. Reranking...")
-
-
-        # IMPORTANT:
-        #
-        # Use the normalized retrieval query for reranking.
-        #
-        # Example:
-        #
-        # "What is Reclassification?"
-        #
-        # becomes:
-        #
-        # "Reclassification"
-        #
-        # This matches the query that already produced
-        # a strong reranking score in your testing.
-
-
-        reranked = self.reranker.rerank(
-            retrieval_query,
-            candidates
-        )
-
-
-        print(
-            f"   Reranked {len(reranked)} candidates"
-        )
+    def answer(self, query, document_ids=None, request_id="unknown"):
+        import time
+        from datetime import datetime, timezone
         
-        # Write top chunks to a text file for user understanding
+        stage_durations = {}
+        total_start = time.perf_counter()
+
+        def record_stage(stage_name, start_time):
+            dur = (time.perf_counter() - start_time) * 1000
+            stage_durations[stage_name] = int(dur)
+            self._emit_log(request_id, f"{stage_name}_completed", dur)
+
         try:
-            with open("top_chunks.txt", "w", encoding="utf-8") as f:
-                f.write(f"Query: {retrieval_query}\n\n")
-                for i, r in enumerate(reranked):
-                    f.write(f"--- Chunk {i+1} ---\n")
-                    f.write(f"Score: {r.get('reranker_score')}\n")
-                    f.write(f"Text: {r.get('text', '')}\n\n")
-        except Exception as e:
-            print(f"Failed to write to top_chunks.txt: {e}")
+            # QUERY PROCESSING
+            qp_start = time.perf_counter()
+            original_query = query.strip()
+            retrieval_query = self.normalize_retrieval_query(original_query)
+            record_stage("query_processing", qp_start)
 
+            print(f"\nOriginal query: {original_query}")
+            print(f"Retrieval query: {retrieval_query}")
 
-        # =====================================================
-        # STEP 3: RETRIEVAL VALIDATION
-        # =====================================================
+            # HYBRID RETRIEVAL
+            print("1. Hybrid retrieval...")
+            hr_start = time.perf_counter()
+            candidates = self.hybrid_retriever.search(retrieval_query, document_ids=document_ids)
+            if not candidates:
+                if retrieval_query != original_query:
+                    print("   No candidates with normalized query.")
+                    print("   Retrying with original query...")
+                    candidates = self.hybrid_retriever.search(original_query, document_ids=document_ids)
+                if not candidates:
+                    record_stage("hybrid_retrieval", hr_start)
+                    self._emit_log(request_id, "qa_completed", (time.perf_counter() - total_start) * 1000, {"total_duration_ms": int((time.perf_counter() - total_start) * 1000), "stage_durations_ms": stage_durations})
+                    return {"answer": "I couldn't find sufficient evidence in the uploaded document to answer this question.", "sources": [], "status": "fallback"}
+            record_stage("hybrid_retrieval", hr_start)
+            print(f"   Retrieved {len(candidates)} candidates")
 
+            # RERANKING
+            print("2. Reranking...")
+            rr_start = time.perf_counter()
+            reranked = self.reranker.rerank(retrieval_query, candidates)
+            try:
+                with open("top_chunks.txt", "w", encoding="utf-8") as f:
+                    f.write(f"Query: {retrieval_query}\n\n")
+                    for i, r in enumerate(reranked):
+                        f.write(f"--- Chunk {i+1} ---\n")
+                        f.write(f"Score: {r.get('reranker_score')}\n")
+                        f.write(f"Text: {r.get('text', '')}\n\n")
+            except Exception as e:
+                print(f"Failed to write to top_chunks.txt: {e}")
+            record_stage("reranking", rr_start)
+            print(f"   Reranked {len(reranked)} candidates")
 
-        print("3. Validating evidence...")
-
-
-        validation = self.validate_results(
-            reranked
-        )
-
-
-        # -----------------------------------------------------
-        # FALLBACK:
-        #
-        # If normalized retrieval still fails, and the
-        # normalized query is different from the original,
-        # retry the entire retrieval + reranking process
-        # using the original question.
-        # -----------------------------------------------------
-
-
-        if not validation["sufficient"]:
-
-
-            if retrieval_query != original_query:
-
-
-                print(
-                    "   Normalized query evidence insufficient."
-                )
-
-
-                print(
-                    "   Retrying with original query..."
-                )
-
-
-                original_candidates = (
-                    self.hybrid_retriever.search(
-                        original_query,
-                        document_ids=document_ids
-                    )
-                )
-
-
-                if original_candidates:
-
-
-                    print(
-                        f"   Retrieved "
-                        f"{len(original_candidates)} "
-                        f"candidates using original query"
-                    )
-
-
-                    original_reranked = (
-                        self.reranker.rerank(
-                            original_query,
-                            original_candidates
-                        )
-                    )
-
-
-                    print(
-                        f"   Reranked "
-                        f"{len(original_reranked)} "
-                        f"candidates"
-                    )
-
-
-                    original_validation = (
-                        self.validate_results(
-                            original_reranked
-                        )
-                    )
-
-
-                    if original_validation["sufficient"]:
-
-
-                        print(
-                            "   Original query evidence sufficient."
-                        )
-
-
-                        # Use the successful result set.
-                        reranked = original_reranked
-                        validation = original_validation
-
-
-                    else:
-
-
-                        print(
-                            "   Original query evidence also insufficient."
-                        )
-
-
-            # -------------------------------------------------
-            # Final evidence check
-            # -------------------------------------------------
-
-
+            # RETRIEVAL VALIDATION
+            print("3. Validating evidence...")
+            rv_start = time.perf_counter()
+            validation = self.validate_results(reranked)
             if not validation["sufficient"]:
+                if retrieval_query != original_query:
+                    print("   Normalized query evidence insufficient.")
+                    print("   Retrying with original query...")
+                    original_candidates = self.hybrid_retriever.search(original_query, document_ids=document_ids)
+                    if original_candidates:
+                        print(f"   Retrieved {len(original_candidates)} candidates using original query")
+                        original_reranked = self.reranker.rerank(original_query, original_candidates)
+                        print(f"   Reranked {len(original_reranked)} candidates")
+                        original_validation = self.validate_results(original_reranked)
+                        if original_validation["sufficient"]:
+                            print("   Original query evidence sufficient.")
+                            reranked = original_reranked
+                            validation = original_validation
+                        else:
+                            print("   Original query evidence also insufficient.")
+                if not validation["sufficient"]:
+                    print("   Evidence insufficient.")
+                    record_stage("retrieval_validation", rv_start)
+                    self._emit_log(request_id, "qa_completed", (time.perf_counter() - total_start) * 1000, {"total_duration_ms": int((time.perf_counter() - total_start) * 1000), "stage_durations_ms": stage_durations})
+                    return {"answer": "I couldn't find sufficient evidence in the uploaded document to answer this question.", "sources": [], "status": "fallback"}
+            record_stage("retrieval_validation", rv_start)
+            print("   Evidence sufficient.")
 
+            # CONTEXT EXPANSION
+            print("4. Expanding parent context...")
+            ce_start = time.perf_counter()
+            parent_contexts = self.context_expander.expand(reranked)
+            record_stage("context_expansion", ce_start)
+            print(f"   Loaded {len(parent_contexts)} unique parent contexts")
+            if not parent_contexts:
+                self._emit_log(request_id, "qa_completed", (time.perf_counter() - total_start) * 1000, {"total_duration_ms": int((time.perf_counter() - total_start) * 1000), "stage_durations_ms": stage_durations})
+                return {"answer": "I couldn't find sufficient context in the uploaded document to answer this question.", "sources": [], "status": "fallback"}
 
-                print(
-                    "   Evidence insufficient."
-                )
+            # PROMPT CONSTRUCTION
+            print("4.5 Constructing prompt...")
+            pc_start = time.perf_counter()
+            prompt = self.llm.build_prompt(original_query, parent_contexts)
+            record_stage("prompt_construction", pc_start)
 
+            # LLM GENERATION
+            print("5. Generating answer with Gemma...")
+            lg_start = time.perf_counter()
+            answer = self.llm.generate_from_prompt(prompt)
+            record_stage("llm_generation", lg_start)
 
-                return {
-                    "answer": (
-                        "I couldn't find sufficient "
-                        "evidence in the uploaded document "
-                        "to answer this question."
-                    ),
-                    "sources": [],
-                    "status": "fallback"
-                }
-
-
-        print(
-            "   Evidence sufficient."
-        )
-
-
-        # =====================================================
-        # STEP 4: PARENT EXPANSION
-        # =====================================================
-
-
-        print("4. Expanding parent context...")
-
-
-        parent_contexts = (
-            self.context_expander.expand(
-                reranked
-            )
-        )
-
-
-        print(
-            f"   Loaded {len(parent_contexts)} "
-            f"unique parent contexts"
-        )
-
-
-        if not parent_contexts:
-
-
-            return {
-                "answer": (
-                    "I couldn't find sufficient "
-                    "context in the uploaded document "
-                    "to answer this question."
-                ),
-                "sources": [],
-                "status": "fallback"
-            }
-
-
-        # =====================================================
-        # STEP 5: LLM GENERATION
-        # =====================================================
-
-
-        print(
-            "5. Generating answer with Gemma..."
-        )
-
-
-        # IMPORTANT:
-        #
-        # Send the ORIGINAL question to Gemma.
-        #
-        # Do not send the normalized retrieval query.
-        #
-        # Gemma should see:
-        #
-        # "What is Reclassification?"
-        #
-        # and not just:
-        #
-        # "Reclassification"
-
-
-        answer = self.llm.generate(
-            original_query,
-            parent_contexts
-        )
-
-
-        # =====================================================
-        # STEP 6: SOURCE INFORMATION
-        # =====================================================
-
-
-        sources = []
-
-
-        seen = set()
-
-
-        for context in parent_contexts:
-
-
-            parent_id = context.get(
-                "parent_id"
-            )
-
-
-            metadata = context.get(
-                "metadata",
-                {}
-            )
-
-
-            source = (
-                parent_id,
-                metadata.get("page"),
-                metadata.get("section")
-            )
-
-
-            if source in seen:
-                continue
-
-
-            seen.add(source)
-
-
-            import os
-            doc_path = metadata.get("source", "")
-            doc_name = os.path.basename(doc_path) if doc_path else "Unknown Document"
-            doc_id = metadata.get("document_id", "unknown")
-
-            sources.append({
-                "source_id": parent_id or "unknown",
-                "document_id": doc_id,
-                "document_name": doc_name,
-                "location": {
+            sources = []
+            seen = set()
+            for context in parent_contexts:
+                parent_id = context.get("parent_id")
+                metadata = context.get("metadata", {})
+                source = (parent_id, metadata.get("page"), metadata.get("section"))
+                if source in seen:
+                    continue
+                seen.add(source)
+                import os
+                doc_path = metadata.get("source", "")
+                doc_name = os.path.basename(doc_path) if doc_path else "Unknown Document"
+                doc_id = metadata.get("document_id", "unknown")
+                sources.append({
+                    "source_id": parent_id or "unknown",
+                    "document_id": doc_id,
+                    "document_name": doc_name,
+                    "location": {
+                        "page": metadata.get("page"),
+                        "section": metadata.get("section")
+                    },
+                    "excerpt": context.get("parent_text", ""),
+                    "parent_id": parent_id,
                     "page": metadata.get("page"),
                     "section": metadata.get("section")
-                },
-                "excerpt": context.get("parent_text", ""),
-                "parent_id": parent_id,
-                "page": metadata.get("page"),
-                "section": metadata.get("section")
+                })
+            
+            total_dur = (time.perf_counter() - total_start) * 1000
+            self._emit_log(request_id, "qa_completed", total_dur, {
+                "total_duration_ms": int(total_dur),
+                "stage_durations_ms": stage_durations
             })
 
+            return {
+                "answer": answer,
+                "sources": sources,
+                "status": "success"
+            }
 
-        return {
-            "answer": answer,
-            "sources": sources,
-            "status": "success"
-        }
-
-
+        except Exception as e:
+            import json, time
+            from datetime import datetime, timezone
+            failed_stage = "unknown"
+            if "qp_start" in locals() and "query_processing" not in stage_durations: failed_stage = "query_processing"
+            elif "hr_start" in locals() and "hybrid_retrieval" not in stage_durations: failed_stage = "hybrid_retrieval"
+            elif "rr_start" in locals() and "reranking" not in stage_durations: failed_stage = "reranking"
+            elif "rv_start" in locals() and "retrieval_validation" not in stage_durations: failed_stage = "retrieval_validation"
+            elif "ce_start" in locals() and "context_expansion" not in stage_durations: failed_stage = "context_expansion"
+            elif "pc_start" in locals() and "prompt_construction" not in stage_durations: failed_stage = "prompt_construction"
+            elif "lg_start" in locals() and "llm_generation" not in stage_durations: failed_stage = "llm_generation"
+            
+            dur = (time.perf_counter() - total_start) * 1000
+            
+            log = {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "level": "INFO",
+                "service": "ai",
+                "request_id": request_id,
+                "event": "qa_failed",
+                "failed_stage": failed_stage,
+                "duration_ms": int(dur)
+            }
+            print(json.dumps(log))
+            
+            raise e
 
 
 def main():

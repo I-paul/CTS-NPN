@@ -9,9 +9,9 @@ class RAGService:
         self.pipeline = RAGPipeline()
         logger.info("RAGPipeline initialized.")
 
-    def answer_question(self, query: str, document_ids: list = None) -> dict:
+    def answer_question(self, query: str, document_ids: list = None, request_id: str = "unknown") -> dict:
         logger.info(f"Answering query with document filter: {document_ids}")
-        result = self.pipeline.answer(query, document_ids=document_ids)
+        result = self.pipeline.answer(query, document_ids=document_ids, request_id=request_id)
         return result
 
 # Singleton instance
