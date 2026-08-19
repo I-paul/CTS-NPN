@@ -13,6 +13,7 @@ declare global {
 }
 
 export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  const start = performance.now();
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return next(new UnauthorizedError('Missing or invalid token'));
@@ -22,6 +23,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
   try {
     const decoded = jwt.verify(token, config.auth.jwtSecret) as { id: string };
     req.user = { id: decoded.id };
+    (req as any).authDuration = performance.now() - start;
     next();
   } catch (error) {
     return next(new UnauthorizedError('Invalid token'));

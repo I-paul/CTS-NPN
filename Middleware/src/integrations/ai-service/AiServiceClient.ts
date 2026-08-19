@@ -51,12 +51,22 @@ export class AiServiceClient {
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
+      const aiCallStart = performance.now();
       const response = await fetch(`${this.baseUrl}/v1/qa`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
         signal: controller.signal
       });
+      const ttfbMs = performance.now() - aiCallStart;
+      console.log(JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: 'info',
+        service: 'node',
+        request_id: request.request_id,
+        event: 'ai_service_ttfb_ms',
+        duration_ms: Math.round(ttfbMs)
+      }));
 
       clearTimeout(timeout);
 
@@ -81,6 +91,15 @@ export class AiServiceClient {
 
       yield { type: 'token', text: data.answer };
       yield { type: 'completed' };
+      const totalMs = performance.now() - aiCallStart;
+      console.log(JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: 'info',
+        service: 'node',
+        request_id: request.request_id,
+        event: 'ai_service_total_ms',
+        duration_ms: Math.round(totalMs)
+      }));
     } catch (error: any) {
       clearTimeout(timeout);
       console.error('[AI Client] Error calling Python service:', error.message);

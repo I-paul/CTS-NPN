@@ -1,48 +1,30 @@
-Query: Reclassification
+Query: abracadabra alakazam foo bar baz qux
 
 --- Chunk 1 ---
-Score: 0.02587260492146015
-Text: Experience
+Score: 0.00011117776011815295
+Text: Item 9B. Other Information.
+
+None.
 
 --- Chunk 2 ---
-Score: 0.0012820959091186523
-Text: - I, John K. Kibarian, certify that:
-- I have reviewed this annual report on Form 10-K of PDF Solutions, Inc.;
-- Based on my knowledge, this report does not contain any untrue statement of a material fact or omit to state a material fact necessary to make the statements made, in light of the circumstances under which such statements were made, not misleading with respect to the period covered by this report;
-- Based on my knowledge, the financial statements, and other financial information included in this report, fairly present in all material respects the financial condition, results of operations and cash flows of the registrant as of, and for, the period presented in this report;
-- The registrant's other certifying officer(s) and I are responsible for establishing and maintaining disclosure controls and procedures (as defined in Exchange Act Rules 13a-15(e) and 15d-15(e)) and internal control over financial reporting (as defined in Exchange Act Rules 13a-15(f) and 15d-15(f)) for the registrant and have:
-- (a) Designed such disclosure controls and procedures, or caused such disclosure controls and procedures to be designed under our supervision, to ensure that material information relating to the registrant, including its consolidated subsidiaries, is made known to us by others within those entities, particularly during the period in which this report is being prepared;
-- (b) Designed such internal control over financial reporting, or caused such internal control over financial reporting to be designed under our supervision, to provide reasonable assurance regarding the reliability of financial reporting and the preparation of financial statements for external purposes in accordance with generally accepted accounting principles;
-- (c) Evaluated the effectiveness of the registrant's disclosure controls and procedures and presented in this report our conclusions about the effectiveness of the disclosure controls and procedures, as of the end of the period covered by this report based on such evaluation; and
-- (d) Disclosed in this report any change in the registrant's internal control over financial reporting that occurred during the registrant's most recent fiscal quarter (the registrant's fourth fiscal quarter in the case of an annual report) that has materially affected, or is reasonably likely to materially affect, the registrant's internal control over financial reporting; and
+Score: 5.5316217185463756e-05
+Text: Experience
 
 --- Chunk 3 ---
-Score: 0.0007961751543916762
-Text: CERTIFICATION PURSUANT TO 18 U.S.C. SECTION 1350, AS ADOPTED PURSUANT TO SECTION 906 OF THE SARBANES-OXLEY ACT OF 2002
+Score: 5.217250145506114e-05
+Text: Technical Skills
 
-In connection with the Annual Report of PDF Solutions, Inc. (the "Company") on Form 10-K for the year ended December 31, 2022 as filed with the Securities and Exchange Commission on March 1, 2023 (the "Report"), I, John K. Kibarian, President and Chief Executive Officer of the Company, certify, pursuant to 18 U.S.C. Section 1350, as adopted pursuant to Section 906 of the SarbanesOxley Act of 2002, that, to my knowledge:
-
-- The Report fully complies with the requirements of section 13(a) or 15(d) of the Securities Exchange Act of 1934; and
-- The information contained in the Report fairly presents, in all material respects, the financial condition and result of operations of the Company.
-
-/s/ John K. Kibarian John K. Kibarian President and Chief Executive Officer (principal executive officer)
-
-March 1, 2023
+- Languages: Python, Java, JavaScript, SQL
+- Backend: Node.js, Express.js, REST APIs
+- Frontend: React.js, Tailwind CSS, HTML, CSS
+- Databases: PostgreSQL, MongoDB, Firebase Firestore
+- Tools: Git, GitHub,Postman, Docker, Vercel
 
 --- Chunk 4 ---
-Score: 0.00045650385436601937
-Text: Slate Technologies
-
-Backend Developer Intern Chennai, Tamil Nadu
-
-Face-recognition Attendance System.
-
-- Developed the full backend architecture for the face recognition attendance system using node js, Python and Postgres. Created APIs for database manipulation , recognition and enrollment tasks using nodejs and fastapi.
-- Defined and implemented the attendance in/out logic for employees at multiple sites.Delivered deployment ready code in the form of docker images.
+Score: 4.512245504884049e-05
+Text: Item 1. Business
 
 --- Chunk 5 ---
-Score: 0.00029904075199738145
-Text: CERTIFICATIONS
-
-March 1, 2023
+Score: 4.2540679714875296e-05
+Text: (b) Exhibits
 

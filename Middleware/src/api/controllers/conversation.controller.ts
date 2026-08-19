@@ -69,8 +69,10 @@ export class ConversationController {
   });
 
   askQuestionStream = asyncHandler(async (req: Request, res: Response) => {
+    const valStart = performance.now();
     const { question } = req.body;
     if (!question) throw new BadRequestError('Question is required');
+    (req as any).validationDuration = performance.now() - valStart;
 
     const conversationId = (req.params.id as string);
     const userId = req.user!.id;
@@ -92,7 +94,12 @@ export class ConversationController {
         conversationId, 
         question, 
         correlationId,
-        onEvent
+        onEvent,
+        {
+          auth: (req as any).authDuration || 0,
+          authorization: (req as any).authzDuration || 0,
+          validation: (req as any).validationDuration || 0
+        }
       );
       res.end();
     } catch (error) {

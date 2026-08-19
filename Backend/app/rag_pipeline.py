@@ -171,7 +171,7 @@ class RAGPipeline:
             log.update(extra)
         print(json.dumps(log))
 
-    def answer(self, query, document_ids=None, request_id="unknown"):
+    def answer(self, query, document_ids=None, request_id="unknown", conversation_context=None):
         import time
         from datetime import datetime, timezone
         
@@ -187,10 +187,30 @@ class RAGPipeline:
             # QUERY PROCESSING
             qp_start = time.perf_counter()
             original_query = query.strip()
-            retrieval_query = self.normalize_retrieval_query(original_query)
+            
+            import sys, os
+            sys.path.append(os.path.join(os.path.dirname(__file__), "context-awareness"))
+            import conversation_context as ctx
+            
+            recent_messages = conversation_context.get("recent_messages", []) if conversation_context else []
+            history = ctx.transform_history(recent_messages)
+            
+            context_result = ctx.adaptive_context_manager(original_query, history)
+            rewritten_query = context_result["rewritten_query"]
+            
+            # Log context_completed
+            self._emit_log(request_id, "context_completed", (time.perf_counter() - qp_start) * 1000, {
+                "query_type": context_result.get("query_type"),
+                "strategy": context_result.get("strategy"),
+                "rewritten_query": rewritten_query
+            })
+            
+            # Use rewritten_query for retrieval query normalization
+            retrieval_query = self.normalize_retrieval_query(rewritten_query)
             record_stage("query_processing", qp_start)
 
             print(f"\nOriginal query: {original_query}")
+            print(f"Rewritten query: {rewritten_query}")
             print(f"Retrieval query: {retrieval_query}")
 
             # HYBRID RETRIEVAL

@@ -5,6 +5,7 @@ import { conversationRepository } from '../repositories/conversation.repository'
 
 export const requireOwnership = (resourceType: 'conversation' | 'document') => {
   return async (req: Request, res: Response, next: NextFunction) => {
+    const start = performance.now();
     try {
       if (!req.user) {
         return next(new UnauthorizedError());
@@ -33,6 +34,7 @@ export const requireOwnership = (resourceType: 'conversation' | 'document') => {
         }
       }
 
+      (req as any).authzDuration = performance.now() - start;
       next();
     } catch (error) {
       next(error);

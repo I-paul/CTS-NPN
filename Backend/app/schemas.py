@@ -4,7 +4,7 @@ from typing import List, Optional
 class QARequest(BaseModel):
     request_id: str
     document_ids: List[str]
-    conversation_context: Optional[list] = None
+    conversation_context: Optional[dict] = None
     question: str
 
 class Location(BaseModel):
