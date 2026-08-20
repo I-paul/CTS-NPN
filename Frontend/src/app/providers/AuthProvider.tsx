@@ -1,5 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { authApi } from '../../services/api/client';
+import { createContext, useContext, type ReactNode } from 'react';
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -10,25 +9,12 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
-    !!localStorage.getItem('auth_token')
-  );
+  const isAuthenticated = true;
 
-  const login = async (username: string) => {
-    try {
-      const res: any = await authApi.login(username);
-      localStorage.setItem('auth_token', res.token);
-      setIsAuthenticated(true);
-    } catch (err) {
-      console.error('Login failed', err);
-      throw err;
-    }
-  };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const login = async (_username: string) => {};
 
-  const logout = () => {
-    localStorage.removeItem('auth_token');
-    setIsAuthenticated(false);
-  };
+  const logout = () => {};
 
   return (
     <AuthContext.Provider value={{ isAuthenticated, login, logout }}>

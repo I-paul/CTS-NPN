@@ -11,14 +11,14 @@ export class ConversationController {
   create = asyncHandler(async (req: Request, res: Response) => {
     const { title } = req.body;
     const conversation = await conversationRepository.create({
-      userId: req.user!.id,
+      userId: "default-user",
       title: title || 'New Conversation'
     });
     res.status(201).json({ conversation });
   });
 
   list = asyncHandler(async (req: Request, res: Response) => {
-    const conversations = await conversationRepository.findByUserId(req.user!.id);
+    const conversations = await conversationRepository.findByUserId("default-user");
     res.json({ conversations });
   });
 
@@ -56,7 +56,7 @@ export class ConversationController {
     // Authorize document ownership before linking
     const document = await documentRepository.findById(documentId);
     if (!document) throw new NotFoundError('Document not found');
-    if (document.ownerId !== req.user!.id) throw new ForbiddenError('Cannot link a document you do not own');
+    if (document.ownerId !== "default-user") throw new ForbiddenError('Cannot link a document you do not own');
 
     await conversationRepository.linkDocument((req.params.id as string), documentId);
     res.status(201).send();
@@ -75,7 +75,7 @@ export class ConversationController {
     (req as any).validationDuration = performance.now() - valStart;
 
     const conversationId = (req.params.id as string);
-    const userId = req.user!.id;
+    const userId = "default-user";
     const correlationId = req.correlationId;
 
     // Set up SSE headers

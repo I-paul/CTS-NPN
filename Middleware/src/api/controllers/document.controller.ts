@@ -14,7 +14,7 @@ export class DocumentController {
       throw new BadRequestError('No file provided');
     }
 
-    const userId = req.user!.id;
+    const userId = "default-user";
     
     // Store original in document store
     const storageKey = await documentStore.put(file.buffer, file.originalname);
@@ -48,7 +48,7 @@ export class DocumentController {
   });
 
   list = asyncHandler(async (req: Request, res: Response) => {
-    const documents = await documentRepository.findByOwnerId(req.user!.id);
+    const documents = await documentRepository.findByOwnerId("default-user");
     res.json({ 
       documents: documents.map(doc => ({
         ...doc,

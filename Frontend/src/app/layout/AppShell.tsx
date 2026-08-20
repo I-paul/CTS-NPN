@@ -4,12 +4,10 @@ import { cn } from '@/utils/cn';
 import { ConversationList } from '@/features/conversations/components/ConversationList';
 import { useCreateConversation } from '@/features/conversations/api/conversations';
 
-import { useAuth } from '../providers/AuthProvider';
 
 export function AppShell() {
   const createMutation = useCreateConversation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
 
   const handleNewChat = () => {
     createMutation.mutate(undefined, {
@@ -58,13 +56,6 @@ export function AppShell() {
 
         <div className="p-4 border-t border-paper/10">
           <NavItem to="/settings" icon={<SettingsIcon size={18} />} label="Settings" />
-          <button 
-            onClick={() => logout()}
-            className="flex items-center gap-3 px-3 py-2 w-full rounded-lg transition-colors text-paper/70 hover:bg-paper/10 hover:text-paper mt-1 focus:outline-none focus:ring-2 focus:ring-paper focus:ring-offset-1 focus:ring-offset-ink"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-            <span className="font-medium">Logout</span>
-          </button>
         </div>
       </aside>
 

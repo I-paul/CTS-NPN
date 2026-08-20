@@ -21,12 +21,10 @@ app.use(pinoHttp({ logger, autoLogging: false })); // Basic HTTP logging setup
 // Health Check
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-import authRoutes from './api/routes/auth.routes';
 import documentRoutes from './api/routes/document.routes';
 import conversationRoutes from './api/routes/conversation.routes';
 
 // Routes
-app.use('/auth', authLimiter, authRoutes);
 app.use('/documents', documentRoutes);
 app.use('/conversations', conversationRoutes);
 
