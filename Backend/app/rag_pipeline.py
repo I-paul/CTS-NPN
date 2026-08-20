@@ -192,7 +192,7 @@ class RAGPipeline:
             sys.path.append(os.path.join(os.path.dirname(__file__), "context-awareness"))
             import conversation_context as ctx
             
-            recent_messages = conversation_context.get("recent_messages", []) if conversation_context else []
+            recent_messages = conversation_context if conversation_context else []
             history = ctx.transform_history(recent_messages)
             
             context_result = ctx.adaptive_context_manager(original_query, history)

@@ -1,30 +1,89 @@
-Query: abracadabra alakazam foo bar baz qux
+Query: Current Question: what are it's major accomplishments.
+
+Relevant Previous Conversation:
+what is the total revenue of 2025
+<think>
+The user wants to know the total revenue for 2025 based on the provided document context.
+I will scan the document context for "2025" and "total revenue".
+Looking at the context:
+Source 1: Years 2022, 2021, 2020.
+Source 2: Years 2022, 2021, 2020.
+Source 3: Years 2022, 2021, 2019, 2018, 2020.
+Source 4: Years 2022, 2021, 2020.
+There is no mention of 2025 in the provided text.
+Therefore, I cannot answer the question using the provided context.
+I will state that I couldn't find sufficient evidence in the uploaded document to answer this question.
+Check constraints: "If the provided context does not contain enough information to answer the question, say: 'I couldn't find sufficient evidence in the uploaded document to answer this question.'"
+Done. 
+Output matches exactly.✅
+</think>
+
+I couldn't find sufficient evidence in the uploaded document to answer this question.
+
+Resolve the current question using the relevant previous conversation
 
 --- Chunk 1 ---
-Score: 0.00011117776011815295
-Text: Item 9B. Other Information.
+Score: 0.0039300015196204185
+Text: Income Taxes
 
-None.
+We are required to assess whether it is "more-likely-than-not" that we will realize our deferred tax assets. If we believe that they are not likely to be fully realizable before the expiration dates applicable to such assets, then to the extent we believe that recovery is not likely, we must establish a valuation allowance. Based on all available evidence, both positive and negative, we determined a full valuation allowance was still appropriate for our U.S. federal and state net deferred tax assets ("DTAs"), primarily driven by a cumulative loss incurred over the 12-quarter period ended December 31, 2022, and the likelihood that we may not utilize tax attributes before they expire. The valuation allowance was approximately $59.2 million and $51.6 million as of December 31, 2022 and 2021, respectively. We will continue to evaluate the need for a valuation allowance and may change our conclusion in a future period based on changes in facts (e.g., 12-quarter cumulative profit, significant new revenue, etc.). If we conclude that we are more likely than not to utilize some or all of our U.S. DTAs, we will release some or all of our valuation allowance and our tax provision will decrease in the period in which we make such determination.
+
+We evaluate our DTAs for realizability considering both positive and negative evidence, including our historical financial performance, projections of future taxable income, future reversals of existing taxable temporary differences, tax planning strategies and any carryback availability. In evaluating the need for a valuation allowance, we estimate future taxable income based on management approved business plans. This process involves significant management judgment about assumptions that are subject to change from period to period based on changes in tax laws or variances between future projected operating performance and actual results. Changes in the net DTAs, less offsetting valuation allowance, in a period are recorded through the income tax provision and could have a material impact on the Consolidated Statements of Comprehensive Loss.
 
 --- Chunk 2 ---
-Score: 5.5316217185463756e-05
-Text: Experience
+Score: 0.002788110636174679
+Text: Use of Estimates
+
+The preparation of financial statements in conformity with generally accepted accounting principles in the United States ("U.S. GAAP") requires management to make estimates and assumptions that affect the reported amounts of assets and liabilities, the disclosure of contingent assets and liabilities at the date of the financial statements and the reported amounts of revenues and expenses during the reporting period. Significant estimates in these financial statements include revenue recognition, the estimated useful lives of property and equipment and intangible assets, assumptions made in analysis of allowance for doubtful accounts, fair values of assets acquired and liabilities assumed in business combinations, impairment of goodwill and long-lived assets, valuation for deferred tax assets, and accounting for lease obligations, stockbased compensation expense, and income tax uncertainties and contingencies. Actual results could differ from those estimates and may result in material effects on the Company's operating results and financial position.
+
+The global COVID-19 pandemic has impacted the operations and purchasing decisions of companies worldwide. As of the date of issuance of the consolidated financial statements, the Company is not aware of any specific event or circumstance relating to COVID-19 that would require updates to the Company's estimates and judgments or revisions to the carrying value of its assets or liabilities. These estimates may change, as new events occur and additional information is obtained, and are recognized in the consolidated financial statements as soon as they become known. Actual results could differ from those estimates and any such differences may be material to the financial statements.
 
 --- Chunk 3 ---
-Score: 5.217250145506114e-05
-Text: Technical Skills
+Score: 0.0023110194597393274
+Text: Costs to obtain or fulfill a contract
 
-- Languages: Python, Java, JavaScript, SQL
-- Backend: Node.js, Express.js, REST APIs
-- Frontend: React.js, Tailwind CSS, HTML, CSS
-- Databases: PostgreSQL, MongoDB, Firebase Firestore
-- Tools: Git, GitHub,Postman, Docker, Vercel
+The Company capitalizes the incremental costs to obtain or fulfill a contract with a customer, including direct sales commissions and related fees, when it expects to recover those costs. Amortization expense related to these capitalized costs is recognized over the period associated with the revenue from which the cost was incurred. Total capitalized direct sales commission costs included in prepaid expenses and other current assets in the accompanying Consolidated Balance Sheets as of December 31, 2022 and 2021 was $1.7 million and $0.6 million, respectively. Total capitalized direct sales commission costs included in other non-current assets in the accompanying Consolidated Balance Sheets as of December 31, 2022 and 2021 was $2.1 million and $2.1 million, respectively. Amortization of these assets for each of the years ended December 31, 2022, 2021 and 2020 was $1.5 million, $0.7 million and $0.5 million, respectively. There was no impairment loss in relation to the costs capitalized for the periods presented.
 
 --- Chunk 4 ---
-Score: 4.512245504884049e-05
-Text: Item 1. Business
+Score: 0.002250610152259469
+Text: PDF SOLUTIONS, INC. CONSOLIDATED STATEMENTS OF CASH FLOWS — CONTINUED
+
+(in thousands)
+
+Year Ended December 31,
+2022 | 2021  2020
+Supplemental disclosure of cash flow information:
+Cash paid during the period for taxes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . $ 2,850 $ 1,873 $ 2,707
+Cash paid for amounts included in the measurement of operating lease  liabilities . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . $ 1,744 $ 1,947 $ 2,022
+Supplemental disclosure of noncash information:
+Property and equipment, and intangible assets received and accrued in  accounts payable and accrued and other liabilities . . . . . . . . . . . . . . . . . . . . . . $ 3,201 $ 1,359 $ 133
+Advances for purchase of fixed assets transferred from prepaid assets to  property and equipment . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . $ 336 $ 963 $ | —
+Operating lease liabilities arising from obtaining right-of-use assets . . . . . . . . . $ 2,502 $ 161 $ 286
+Stock - based compensation capitalized as software development costs . . . . . . . . $ | — $ | — $ 190
+
+See accompanying notes to consolidated financial statements.
 
 --- Chunk 5 ---
-Score: 4.2540679714875296e-05
-Text: (b) Exhibits
+Score: 0.002017182530835271
+Text: Item 15. Exhibits and Financial Statement Schedules
+
+- (a) The following documents are filed as part of this report:
+- Consolidated Financial Statements and Reports of Independent Registered Public Accounting Firms
+
+The following documents are included as Part II, Item 8 of this Form 10-K:
+
+Reports of BPM LLP, Independent Registered Public Accounting Firm (PCAOB ID: 207) . . . . . . . . . . . . . . . 47
+Consolidated Balance Sheets as of December 31, 2022 and 2021 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 51
+Consolidated Statements of Comprehensive Loss for the Years Ended December 31, 2022, 2021 and 2020 . . 52
+Consolidated Statements of Stockholders’ Equity for the Years Ended December 31, 2022, 2021 and 2020 . . 53
+Consolidated Statements of Cash Flows for the Years Ended December 31, 2022, 2021 and 2020 . . . . . . . . . 54
+Notes to Consolidated Financial Statements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 56
+
+- Financial Statement Schedules
+
+All financial statement schedules have been omitted, since the required information is not applicable or is not present in amounts sufficient to require submission of the schedule, or because the information required is included in the consolidated financial statements and notes thereto included in this Form 10-K.
+
+- Exhibits required by Item 601 of Regulation S-K
+
+See Item 15(b) below.
 

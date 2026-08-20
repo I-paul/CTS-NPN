@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     EMBEDDING_FILE: Optional[str] = None
     DOCUMENT_ROOT: Optional[str] = None
     
+
+    
     # Ollama Configuration
     OLLAMA_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "gemma3:4b"
