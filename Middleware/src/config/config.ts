@@ -2,7 +2,7 @@ import { env } from './env';
 
 export const config = {
   port: env.PORT || 3000,
-  databaseUrl: env.DATABASE_URL || 'postgresql://postgres:paul123@localhost/db',
+  databaseUrl: env.DATABASE_URL || 'postgresql://postgres:postgres@localhost/db',
   documentStoreUrl: env.DOCUMENT_STORE_URL,
   aiService: {
     url: env.AI_SERVICE_URL || 'http://localhost:8000',
