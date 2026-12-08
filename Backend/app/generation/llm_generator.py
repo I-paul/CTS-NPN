@@ -5,7 +5,7 @@ from app.config import settings
 OLLAMA_URL = f"{settings.OLLAMA_URL.rstrip('/')}/api/generate"
 MODEL_NAME = settings.OLLAMA_MODEL
 
-
+#LLM Generation Class
 class LLMGenerator:
 
     def __init__(self):

@@ -3,6 +3,7 @@ import os
 import json
 from app.rag_pipeline import RAGPipeline
 
+#running test files
 def run_test():
     pipeline = RAGPipeline()
     query = "What is Reclassification?"
